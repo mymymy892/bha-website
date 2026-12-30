@@ -4,26 +4,26 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>BHA Training Portal - Admin</title>
+<title>BHA Admin</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#F5F7FA;color:#0D2B4E;line-height:1.5}
 .hdr{background:#052F59;color:#fff;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.1)}
 .hdr h1{font-size:20px;font-weight:700}
 .hdr .sub{font-size:12px;color:#C5960C;font-weight:600;margin-top:2px}
-.hdr .right{font-size:12px;color:#cbd5e1;display:flex;gap:14px;align-items:center}
+.hdr .right{font-size:14px;color:#cbd5e1;display:flex;gap:14px;align-items:center}
 .hdr .right a{color:#cbd5e1;text-decoration:none}
 .hdr .right a:hover{color:#fff}
-.logout-btn{background:transparent;border:1px solid #cbd5e1;color:#cbd5e1;padding:6px 12px;border-radius:6px;font-size:12px;cursor:pointer}
+.logout-btn{background:transparent;border:1px solid #cbd5e1;color:#cbd5e1;padding:6px 14px;min-height:44px;border-radius:6px;font-size:14px;cursor:pointer}
 .logout-btn:hover{background:rgba(255,255,255,.1);color:#fff}
 .wrap{max-width:1100px;margin:24px auto;padding:0 16px}
 .card{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.05);padding:20px;margin-bottom:20px}
 .card h2{font-size:18px;color:#052F59;margin-bottom:12px}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-.search{flex:1;min-width:220px;padding:10px 12px;border:2px solid #ddd;border-radius:6px;font-size:14px;outline:none}
+.search{flex:1;min-width:220px;padding:10px 12px;border:2px solid #ddd;border-radius:6px;font-size:16px;min-height:44px;outline:none}
 .search:focus{border-color:#C5960C}
-.btn{background:#C5960C;color:#fff;border:none;padding:10px 18px;border-radius:6px;font-size:14px;font-weight:600;cursor:pointer}
-.btn:hover{background:#a67e09}
+.btn{background:#052F59;color:#fff;border:none;min-height:44px;display:inline-flex;align-items:center;padding:10px 18px;border-radius:6px;font-size:14px;font-weight:600;cursor:pointer}
+.btn:hover{background:#0B4F94}.btn:disabled{opacity:.6;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #E6B532;outline-offset:2px}
 .btn-sec{background:#5a6f82}.btn-sec:hover{background:#445767}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:14px}
 .stat{background:#F0F7FF;border-left:4px solid #1565C0;padding:12px 14px;border-radius:6px}
@@ -51,14 +51,14 @@ tr.row:hover{background:#FFF8E1}
 .gate-box p{color:#5a6f82;font-size:13px;margin-bottom:18px;line-height:1.5}
 .gate-input{width:100%;padding:14px;border:2px solid #ddd;border-radius:8px;font-size:16px;outline:none;margin-bottom:14px}
 .gate-input:focus{border-color:#C5960C}
-.gate-btn{width:100%;background:#C5960C;color:#fff;border:none;padding:14px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer}
-.gate-btn:hover{background:#a67e09}
+.gate-btn{width:100%;background:#052F59;color:#fff;border:none;padding:14px;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer}
+.gate-btn:hover{background:#0B4F94}
 .gate-btn:disabled{opacity:.5;cursor:not-allowed}
 .gate-error{color:#C62828;font-size:13px;margin-top:10px;font-weight:600}
 
 /* Tabs */
 .tabs{display:flex;flex-wrap:wrap;gap:0;margin-bottom:0;border-bottom:2px solid #ddd}
-.tab{background:transparent;border:none;padding:14px 20px;font-size:14px;font-weight:600;color:#5a6f82;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .15s}
+.tab{background:transparent;border:none;padding:14px 20px;font-size:15px;min-height:48px;font-weight:600;color:#5a6f82;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .15s}
 .tab:hover{color:#052F59;background:#F0F7FF}
 .tab.active{color:#052F59;border-bottom-color:#C5960C;background:#fff}
 .tab-content{display:none}
@@ -126,7 +126,7 @@ tr.row:hover{background:#FFF8E1}
 .printable .footer-note{margin-top:24px;font-size:10px;color:#5a6f82;font-style:italic;text-align:center}
 
 @media print {
-  body{background:#fff}
+  body{background:#fff}.wrap{margin:0;max-width:none}.card{box-shadow:none}body.viewing .wrap{display:none}.row-btn{display:none}
   .hdr,.toolbar,.stats,.note,.viewer-hdr,.viewer-actions,.no-print,.tabs,.gate-wrap{display:none !important}
   .viewer-overlay{position:static;background:#fff;padding:0;overflow:visible}
   .viewer-box{box-shadow:none;border-radius:0;max-width:none}
@@ -145,7 +145,7 @@ tr.row:hover{background:#FFF8E1}
   .cert .name{font-size:24px}
   .cert .module{font-size:18px}
   .cert .meta{grid-template-columns:1fr}
-  .tab{padding:12px 14px;font-size:13px}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;border:none;gap:6px;padding:12px}.tab{border:1px solid #cbd5e1;border-radius:8px;margin:0;padding:10px 6px}.tab.active{background:#052F59;color:#fff;border-color:#052F59}.tab-content{padding:14px !important}.wrap{margin:12px auto;padding:0 10px}.col-email{display:none}
   .printable-card{padding:20px 14px}
 }
 </style>
@@ -157,7 +157,7 @@ tr.row:hover{background:#FFF8E1}
   <div class="gate-box">
     <h1>Benevolent House Academy</h1>
     <div class="gate-sub">Admin Access</div>
-    <p>This page contains confidential staff records. Enter the admin password to continue.</p>
+    <p>This page is for BHA leadership only. Enter the admin password to continue.</p>
     <input class="gate-input" type="password" id="gate-pw" placeholder="Admin password" />
     <button class="gate-btn" id="gate-submit">Sign In</button>
     <div class="gate-error" id="gate-error" style="display:none"></div>
@@ -168,31 +168,26 @@ tr.row:hover{background:#FFF8E1}
 <div id="main" style="display:none">
   <div class="hdr no-print">
     <div>
-      <h1>BHA Training Portal - Admin</h1>
-      <div class="sub">Staff Records Dashboard</div>
+      <h1>BHA Admin</h1>
     </div>
     <div class="right">
-      <a href="/preservice-training/">&larr; Back to Portal</a>
+      <a href="/preservice-training/">Staff training page</a>
       <button class="logout-btn" id="logout-btn">Sign Out</button>
     </div>
   </div>
 
   <div class="wrap">
-    <div class="note no-print">
-      <strong>This page is for BHA leadership only.</strong> Use the tabs for training records, signed agreements, job applicants, children who want to enroll, documents to print and useful websites.
-    </div>
-
-    <div class="card no-print" style="padding:0;overflow:hidden">
+    <div class="card" style="padding:0;overflow:hidden">
       <div class="tabs">
-        <button class="tab active" data-tab="completions" id="tab-completions">Training Completions</button>
-        <button class="tab" data-tab="agreements" id="tab-agreements">Signed Agreements</button>
-        <button class="tab" data-tab="applicants" id="tab-applicants">Applicants</button>
+        <button class="tab active" data-tab="documents" id="tab-documents">Print Center</button>
         <button class="tab" data-tab="children" id="tab-children">Children</button>
-        <button class="tab" data-tab="documents" id="tab-documents">Print Center</button>
+        <button class="tab" data-tab="applicants" id="tab-applicants">Applicants</button>
+        <button class="tab" data-tab="completions" id="tab-completions">Training Records</button>
+        <button class="tab" data-tab="agreements" id="tab-agreements">Signed Forms</button>
         <button class="tab" data-tab="resources" id="tab-resources">Resources</button>
       </div>
 
-      <div class="tab-content active" id="tab-completions-content" style="padding:20px">
+      <div class="tab-content" id="tab-completions-content" style="padding:20px">
         <div class="stats">
           <div class="stat"><div class="stat-label">Total Records</div><div class="stat-num" id="cstat-total">--</div></div>
           <div class="stat"><div class="stat-label">Passed</div><div class="stat-num" id="cstat-pass">--</div></div>
@@ -227,7 +222,7 @@ tr.row:hover{background:#FFF8E1}
         <div id="chcontent"><div class="loading">Loading children...</div></div>
       </div>
 
-      <div class="tab-content" id="tab-documents-content" style="padding:20px">
+      <div class="tab-content active" id="tab-documents-content" style="padding:20px">
         <div id="dcontent"><div class="loading">Loading documents...</div></div>
       </div>
 
@@ -239,9 +234,9 @@ tr.row:hover{background:#FFF8E1}
 </div>
 
 <div id="viewer" style="display:none"></div>
-<script src="applicants.js?v=2"></script>
-<script src="children.js?v=1"></script>
-<script src="documents.js?v=1"></script>
+<script src="applicants.js?v=3"></script>
+<script src="children.js?v=2"></script>
+<script src="documents.js?v=2"></script>
 
 <script>
 // ============================================================
@@ -291,8 +286,8 @@ async function checkPassword(){
 function showMain(){
   document.getElementById("gate").style.display = "none";
   document.getElementById("main").style.display = "block";
-  // Bootstrap data load
   loadCompletions();
+  switchTab(location.hash.slice(1) || "documents");
 }
 
 function logout(){
@@ -302,22 +297,6 @@ function logout(){
   document.getElementById("gate").style.display = "flex";
   document.getElementById("gate-pw").value = "";
 }
-
-// On load: check session
-(function(){
-  try {
-    if (sessionStorage.getItem(SESSION_KEY) === "1") {
-      showMain();
-      return;
-    }
-  } catch(e){}
-  // Wire up gate
-  document.getElementById("gate-submit").addEventListener("click", checkPassword);
-  document.getElementById("gate-pw").addEventListener("keydown", function(e){
-    if (e.key === "Enter") checkPassword();
-  });
-  document.getElementById("gate-pw").focus();
-})();
 
 // ============================================================
 // JOTFORM API CONFIGURATION
@@ -459,7 +438,7 @@ async function loadJotformRecords(formId, fieldMap){
     // If we did not find a name, fall back to using the submission date as a label
     // so the record still appears in the table and admin can see it.
     if (!r.name) {
-      r.name = "(name missing — submission " + sub.id + ")";
+      r.name = "(name missing, submission " + sub.id + ")";
       r._missingFields = true;
     }
     return r;
@@ -496,18 +475,18 @@ function renderCompletionsTable(){
     return;
   }
   let html = '<div style="overflow-x:auto"><table>';
-  html += '<thead><tr><th>Date</th><th>Staff Name</th><th>Email</th><th>Module</th><th>Score</th><th>Result</th><th>Hours</th></tr></thead><tbody>';
+  html += '<thead><tr><th>Date</th><th>Staff Name</th><th class="col-email">Email</th><th>Module</th><th>Score</th><th>Result</th><th>Hours</th><th></th></tr></thead><tbody>';
   filteredCompletions.forEach(function(r,i){
     const passed = (r.passFail||"").toUpperCase()==="PASS";
     html += '<tr class="row" data-i="' + i + '">';
     html += '<td>' + escapeHtml(r.date||"--") + '<br><span style="font-size:10px;color:#5a6f82">' + escapeHtml(r.time||"") + '</span></td>';
     html += '<td><strong>' + escapeHtml(r.name||"--") + '</strong></td>';
-    html += '<td style="font-size:12px;color:#5a6f82">' + escapeHtml(r.email||"--") + '</td>';
+    html += '<td class="col-email" style="font-size:12px;color:#5a6f82">' + escapeHtml(r.email||"--") + '</td>';
     html += '<td>Module ' + escapeHtml(r.moduleNumber||"?") + '<br><span style="font-size:11px;color:#5a6f82">' + escapeHtml(r.moduleTitle||"") + '</span></td>';
     html += '<td><strong>' + escapeHtml(r.score||"--") + '</strong></td>';
     html += '<td><span class="pill ' + (passed?"pill-pass":"pill-fail") + '">' + (passed?"PASS":"FAIL") + '</span></td>';
     html += '<td>' + escapeHtml(r.hours||"--") + '</td>';
-    html += '</tr>';
+    html += '<td><button class="btn row-btn" type="button">View and print</button></td></tr>';
   });
   html += '</tbody></table></div>';
   $("ccontent").innerHTML = html;
@@ -632,16 +611,16 @@ function renderAgreementsTable(){
     return;
   }
   let html = '<div style="overflow-x:auto"><table>';
-  html += '<thead><tr><th>Date</th><th>Staff Name</th><th>Email</th><th>Form Type</th><th>Signature</th></tr></thead><tbody>';
+  html += '<thead><tr><th>Date</th><th>Staff Name</th><th class="col-email">Email</th><th>Form Type</th><th>Signature</th><th></th></tr></thead><tbody>';
   filteredAgreements.forEach(function(r,i){
     const hasSig = !!(r.signature && r.signature.length > 50);
     html += '<tr class="row" data-i="' + i + '">';
     html += '<td>' + escapeHtml(r.date||"--") + '<br><span style="font-size:10px;color:#5a6f82">' + escapeHtml(r.time||"") + '</span></td>';
     html += '<td><strong>' + escapeHtml(r.name||"--") + '</strong></td>';
-    html += '<td style="font-size:12px;color:#5a6f82">' + escapeHtml(r.email||"--") + '</td>';
+    html += '<td class="col-email" style="font-size:12px;color:#5a6f82">' + escapeHtml(r.email||"--") + '</td>';
     html += '<td>' + escapeHtml(r.formType||r.formTitle||"--") + '</td>';
     html += '<td>' + (hasSig?'<span class="pill pill-signed">Signed</span>':'<span style="color:#5a6f82;font-size:11px">No signature</span>') + '</td>';
-    html += '</tr>';
+    html += '<td><button class="btn row-btn" type="button">View and print</button></td></tr>';
   });
   html += '</tbody></table></div>';
   $("acontent").innerHTML = html;
@@ -876,6 +855,8 @@ function closeViewer(){
 }
 
 function switchTab(tabName){
+  if (!document.getElementById("tab-" + tabName + "-content")) tabName = "documents";
+  try { history.replaceState(null, "", "#" + tabName); } catch(e){}
   document.querySelectorAll(".tab").forEach(function(t){t.classList.remove("active")});
   document.querySelectorAll(".tab-content").forEach(function(c){c.classList.remove("active")});
   $("tab-" + tabName).classList.add("active");
@@ -898,6 +879,18 @@ $("crefresh").addEventListener("click", loadCompletions);
 $("asearch").addEventListener("input", applyAgreementsFilter);
 $("arefresh").addEventListener("click", loadAgreements);
 $("logout-btn").addEventListener("click", logout);
+
+// The sign-in button always works, and a refresh keeps you signed in
+document.getElementById("gate-submit").addEventListener("click", checkPassword);
+document.getElementById("gate-pw").addEventListener("keydown", function(e){ if (e.key === "Enter") checkPassword(); });
+(function(){
+  var on = false;
+  try { on = sessionStorage.getItem(SESSION_KEY) === "1"; } catch(e){}
+  if (on) showMain(); else document.getElementById("gate-pw").focus();
+})();
+window.addEventListener("hashchange", function(){ if (document.getElementById("main").style.display === "block") switchTab(location.hash.slice(1)); });
+// Printing a certificate or form prints only that; otherwise the open list prints
+window.addEventListener("beforeprint", function(){ document.body.classList.toggle("viewing", $("viewer").style.display === "block"); });
 </script>
 </body>
 </html>
