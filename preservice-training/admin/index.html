@@ -57,7 +57,7 @@ tr.row:hover{background:#FFF8E1}
 .gate-error{color:#C62828;font-size:13px;margin-top:10px;font-weight:600}
 
 /* Tabs */
-.tabs{display:flex;gap:0;margin-bottom:0;border-bottom:2px solid #ddd}
+.tabs{display:flex;flex-wrap:wrap;gap:0;margin-bottom:0;border-bottom:2px solid #ddd}
 .tab{background:transparent;border:none;padding:14px 20px;font-size:14px;font-weight:600;color:#5a6f82;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .15s}
 .tab:hover{color:#052F59;background:#F0F7FF}
 .tab.active{color:#052F59;border-bottom-color:#C5960C;background:#fff}
@@ -179,7 +179,7 @@ tr.row:hover{background:#FFF8E1}
 
   <div class="wrap">
     <div class="note no-print">
-      <strong>This page is for BHA leadership only.</strong> Switch between tabs to view training completions and signed agreement forms. Click any row to view and print the full record.
+      <strong>This page is for BHA leadership only.</strong> Use the tabs for training records, signed agreements, job applicants, children who want to enroll, documents to print and useful websites.
     </div>
 
     <div class="card no-print" style="padding:0;overflow:hidden">
@@ -187,6 +187,9 @@ tr.row:hover{background:#FFF8E1}
         <button class="tab active" data-tab="completions" id="tab-completions">Training Completions</button>
         <button class="tab" data-tab="agreements" id="tab-agreements">Signed Agreements</button>
         <button class="tab" data-tab="applicants" id="tab-applicants">Applicants</button>
+        <button class="tab" data-tab="children" id="tab-children">Children</button>
+        <button class="tab" data-tab="documents" id="tab-documents">Print Center</button>
+        <button class="tab" data-tab="resources" id="tab-resources">Resources</button>
       </div>
 
       <div class="tab-content active" id="tab-completions-content" style="padding:20px">
@@ -219,12 +222,26 @@ tr.row:hover{background:#FFF8E1}
       <div class="tab-content" id="tab-applicants-content" style="padding:20px">
         <div id="apcontent"><div class="loading">Loading applicants...</div></div>
       </div>
+
+      <div class="tab-content" id="tab-children-content" style="padding:20px">
+        <div id="chcontent"><div class="loading">Loading children...</div></div>
+      </div>
+
+      <div class="tab-content" id="tab-documents-content" style="padding:20px">
+        <div id="dcontent"><div class="loading">Loading documents...</div></div>
+      </div>
+
+      <div class="tab-content" id="tab-resources-content" style="padding:20px">
+        <div id="rscontent"><div class="loading">Loading resources...</div></div>
+      </div>
     </div>
   </div>
 </div>
 
 <div id="viewer" style="display:none"></div>
-<script src="applicants.js"></script>
+<script src="applicants.js?v=2"></script>
+<script src="children.js?v=1"></script>
+<script src="documents.js?v=1"></script>
 
 <script>
 // ============================================================
@@ -867,6 +884,9 @@ function switchTab(tabName){
     loadAgreements();
   }
   if (tabName === "applicants") loadApplicants();
+  if (tabName === "children") loadChildren();
+  if (tabName === "documents") loadDocuments();
+  if (tabName === "resources") loadResources();
 }
 
 document.querySelectorAll(".tab").forEach(function(t){

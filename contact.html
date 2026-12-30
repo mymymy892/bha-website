@@ -412,6 +412,7 @@ body{padding-top:38px}
 </div>
 </div></footer>
 
+<script src="form-copy.js"></script>
 <script>
 const nb=document.getElementById("navbar");
 window.addEventListener("scroll",function(){nb.classList.toggle("scrolled",window.scrollY>20)});
@@ -434,6 +435,8 @@ document.getElementById('contactForm').addEventListener('submit', function(e) {
   btn.disabled = true;
   btn.textContent = 'Sending...';
   var form = document.getElementById('contactForm');
+  // current-family topics (billing, forms, careers) stay in email only
+  if (/^(Enrollment|Tour|Saturday Care|Child Care Assistance)$/.test(form.subject.value)) bhaFamilyCopy(form, 'Contact form');
   fetch('https://formspree.io/f/xvzwwyrj', {
     method: 'POST',
     body: new FormData(form),
