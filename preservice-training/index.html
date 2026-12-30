@@ -359,7 +359,18 @@ function setEmailStore(e){const s=loadStore();s.email=e;saveStore(s)}
 // accepts standard form-encoded POSTs and does not require an API key.
 const JOTFORM_FORM_ID = "261255295349060";
 const JOTFORM_SUBMIT_URL = "https://submit.jotform.com/submit/" + JOTFORM_FORM_ID;
+// Saves each record to BHA's private storage. This can add a record only; it can never read one.
+function saveToBha(kind, payload){
+  try {
+    var body = JSON.stringify({ p_kind: kind, p: payload });
+    fetch("https://vlnkonohruekslfoazzx.supabase.co/rest/v1/rpc/bha_training_record", {
+      method: "POST", keepalive: body.length < 60000,
+      headers: { "Content-Type": "application/json", apikey: "sb_publishable_Q2sWd7f1pxDzDhpjPBgrZQ_MJolelnk" }, body: body
+    }).catch(function(){});
+  } catch(e) { /* ignore */ }
+}
 function logCompletionToJotform(payload){
+  saveToBha("completion", payload);
   // Fire-and-forget. Never block the UI on this.
   try {
     var fd = new FormData();
@@ -390,6 +401,7 @@ function logCompletionToJotform(payload){
 const JOTFORM_AGREEMENTS_ID = "261268412415049";
 const JOTFORM_AGREEMENTS_URL = "https://submit.jotform.com/submit/" + JOTFORM_AGREEMENTS_ID;
 function logAgreementToJotform(payload){
+  saveToBha("agreement", payload);
   // Fire-and-forget. Never block the UI on this.
   try {
     var fd = new FormData();

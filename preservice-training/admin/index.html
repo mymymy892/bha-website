@@ -234,7 +234,7 @@ tr.row:hover{background:#FFF8E1}
 </div>
 
 <div id="viewer" style="display:none"></div>
-<script src="applicants.js?v=3"></script>
+<script src="applicants.js?v=4"></script>
 <script src="children.js?v=2"></script>
 <script src="documents.js?v=2"></script>
 
@@ -242,19 +242,8 @@ tr.row:hover{background:#FFF8E1}
 // ============================================================
 // PASSWORD GATE
 // ============================================================
-// SHA-256 hash of the admin password. The actual password is never stored
-// in source. Authentication compares the hash of user input to this value.
-// To change the password: hash your new password with SHA-256 and replace
-// this string. (Use any online SHA-256 tool or "echo -n 'pw' | shasum -a 256")
-const ADMIN_PASSWORD_HASH = "fbf1a742ecb4f7cb69468fdc4472fcb50d11f59b2865a526e81f16bb2f72dd69";
+// The password is checked by BHA's private storage, never by this page.
 const SESSION_KEY = "bha_admin_session";
-
-// SHA-256 hashing using Web Crypto API
-async function sha256(text){
-  const buf = new TextEncoder().encode(text);
-  const hash = await crypto.subtle.digest("SHA-256", buf);
-  return Array.from(new Uint8Array(hash)).map(function(b){return b.toString(16).padStart(2,"0")}).join("");
-}
 
 async function checkPassword(){
   const pw = document.getElementById("gate-pw").value;
@@ -265,94 +254,35 @@ async function checkPassword(){
     errEl.style.display = "block";
     return;
   }
-  try {
-    const hash = await sha256(pw);
-    if (hash === ADMIN_PASSWORD_HASH) {
-      // Save session for this browser tab/session
-      try { sessionStorage.setItem(SESSION_KEY, "1"); } catch(e){}
-      if (window.openApplicants) openApplicants(pw);
-      showMain();
-    } else {
-      errEl.textContent = "Incorrect password.";
-      errEl.style.display = "block";
-      document.getElementById("gate-pw").value = "";
-    }
-  } catch(e) {
-    errEl.textContent = "Authentication error: " + e.message;
-    errEl.style.display = "block";
+  const btn = document.getElementById("gate-submit");
+  if (btn.disabled) return;
+  btn.disabled = true; btn.textContent = "Signing in...";
+  const r = await BHAP.login(pw);
+  btn.disabled = false; btn.textContent = "Sign In";
+  if (r === "ok") {
+    try { sessionStorage.setItem(SESSION_KEY, "1"); } catch(e){}
+    showMain();
+    return;
   }
+  errEl.textContent = r === "wait" ? "Too many tries. Please wait 15 minutes and try again." : r === "off" ? "The sign-in could not be reached. Check your internet and try again." : "Incorrect password.";
+  errEl.style.display = "block";
+  if (r === "no") document.getElementById("gate-pw").value = "";
 }
 
 function showMain(){
   document.getElementById("gate").style.display = "none";
   document.getElementById("main").style.display = "block";
-  loadCompletions();
   switchTab(location.hash.slice(1) || "documents");
 }
 
 function logout(){
   try { sessionStorage.removeItem(SESSION_KEY); } catch(e){}
   if (window.signOutApplicants) signOutApplicants();
+  clearRecords();
   document.getElementById("main").style.display = "none";
   document.getElementById("gate").style.display = "flex";
   document.getElementById("gate-pw").value = "";
 }
-
-// ============================================================
-// JOTFORM API CONFIGURATION
-// ============================================================
-const JOTFORM_API_KEY = "e76cfe7b6efaa7a3829725568b4cf445";
-const JOTFORM_COMPLETIONS_FORM_ID = "261255295349060";
-const JOTFORM_AGREEMENTS_FORM_ID = "261268412415049";
-
-const COMPLETION_FIELD_MAP = {
-  // Includes both prefixed and unprefixed forms for robustness
-  textbox0: "name", q2_textbox0: "name",
-  emailAddress: "email", email: "email",
-  dropdown1: "moduleNumber", q3_dropdown1: "moduleNumber",
-  textbox2: "moduleTitle", q4_textbox2: "moduleTitle",
-  number3: "score", q5_number3: "score",
-  dropdown4: "passFail", q6_dropdown4: "passFail",
-  datetime5: "date", q7_datetime5: "date",
-  time6: "time", q8_time6: "time",
-  number7: "hours", q9_number7: "hours",
-  textbox8: "code", q10_textbox8: "code",
-  textarea9: "topics", q11_textarea9: "topics"
-};
-
-const AGREEMENT_FIELD_MAP = {
-  // Maps Jotform API answer 'name' to our internal field names.
-  // Jotform's API can return field names in several different forms depending
-  // on the field type and form configuration:
-  //   - With qN_ prefix:    "q3_email1"
-  //   - Without prefix:     "email1"
-  //   - Type only:          "email"
-  // We list every variant we may encounter so the lookup is robust.
-
-  // Employee Name (q2_textbox0)
-  textbox0: "name", q2_textbox0: "name",
-
-  // Email Address (q3_email1) - email fields are particularly inconsistent
-  email1: "email", q3_email1: "email", emailAddress: "email", email: "email",
-
-  // Form Type (q4_dropdown2)
-  dropdown2: "formType", q4_dropdown2: "formType",
-
-  // Form Title (q5_textbox3)
-  textbox3: "formTitle", q5_textbox3: "formTitle",
-
-  // Submission Date (q6_textbox4)
-  textbox4: "date", q6_textbox4: "date",
-
-  // Submission Time (q7_textbox5)
-  textbox5: "time", q7_textbox5: "time",
-
-  // Signature Image (q8_textarea6)
-  textarea6: "signature", q8_textarea6: "signature",
-
-  // Form Data (q9_textarea7)
-  textarea7: "formData", q9_textarea7: "formData"
-};
 
 const MODULE_TOPICS = {
   1: "Center overview, ratios, supervision, arrival/departure, Brightwheel, dress code, cell phone policy, safe sleep basics. (TAC 746.1303(1)(2)(3)(4)(5))",
@@ -391,70 +321,26 @@ function maskSensitive(value, fieldName){
   return s.slice(0, s.length - 4).replace(/./g, "*") + s.slice(-4);
 }
 
-function normalizeAnswer(value, prettyFormat){
-  if (value == null || value === "") return "";
-  if (typeof value === "string") return value;
-  if (typeof value === "number") return String(value);
-  if (prettyFormat && typeof prettyFormat === "string") return prettyFormat;
-  if (typeof value === "object") {
-    if (value.month && value.day && value.year) return value.month + "/" + value.day + "/" + value.year;
-    if (value.hour && value.min) {
-      var ampm = value.ampm ? " " + value.ampm : "";
-      return value.hour + ":" + value.min + ampm;
-    }
-    if (value.datetime) return value.datetime;
-    if (value.value) return String(value.value);
-    try { return JSON.stringify(value); } catch(e) { return ""; }
-  }
-  return String(value);
+// Staff records come from BHA's private storage, only after the password is checked there
+async function loadRecords(kind, box, again){
+  const r = await BHAP.call("bha_training_list", { p_pass: BHAP.pass(), p_kind: kind });
+  if (r.denied) { BHAP.denied(box, again); return null; }
+  return r.rows.map(function(x){ if (!x.name) x.name = "(name missing, record " + x._id + ")"; return x; });
 }
-
-async function loadJotformRecords(formId, fieldMap){
-  if (!JOTFORM_API_KEY) throw new Error("API key not configured");
-  const url = "https://api.jotform.com/form/" + formId + "/submissions?apiKey=" + encodeURIComponent(JOTFORM_API_KEY) + "&limit=1000&orderby=created_at&direction=DESC";
-  const res = await fetch(url);
-  const data = await res.json();
-  if (data.responseCode !== 200) throw new Error(data.message || "Unknown Jotform error");
-  return (data.content || []).map(function(sub){
-    const r = { _id: sub.id, _created: sub.created_at };
-    const answers = sub.answers || {};
-    // Capture every answer keyed by every name pattern Jotform might use
-    // (text field "name", "answer.text", or numeric question id) so the
-    // field map has the best chance of finding a match.
-    Object.keys(answers).forEach(function(q){
-      const ans = answers[q];
-      const nameAttr = ans.name;
-      const value = normalizeAnswer(ans.answer, ans.prettyFormat);
-      if (!value) return;
-      // Try the literal name first (most common)
-      if (nameAttr && fieldMap[nameAttr] && !r[fieldMap[nameAttr]]) {
-        r[fieldMap[nameAttr]] = value;
-      }
-      // Some forms include type as a field too
-      if (ans.type && fieldMap[ans.type] && !r[fieldMap[ans.type]]) {
-        r[fieldMap[ans.type]] = value;
-      }
-    });
-    // If we did not find a name, fall back to using the submission date as a label
-    // so the record still appears in the table and admin can see it.
-    if (!r.name) {
-      r.name = "(name missing, submission " + sub.id + ")";
-      r._missingFields = true;
-    }
-    return r;
-  });
-}
+function openRecords(kind){ if (kind === "completion") BHAP.gate("ccontent", loadCompletions); else BHAP.gate("acontent", loadAgreements); }
+function clearRecords(){ allCompletions = []; filteredCompletions = []; allAgreements = []; filteredAgreements = []; closeViewer(); $("ccontent").innerHTML = ""; $("acontent").innerHTML = ""; }
 
 // =================== COMPLETIONS TAB ===================
 async function loadCompletions(){
   $("ccontent").innerHTML='<div class="loading">Loading completion records...</div>';
   try {
-    allCompletions = await loadJotformRecords(JOTFORM_COMPLETIONS_FORM_ID, COMPLETION_FIELD_MAP);
+    const got = await loadRecords("completion", "ccontent", loadCompletions); if (!got) return;
+    allCompletions = got;
     filteredCompletions = allCompletions.slice();
     renderCompletionsStats();
     renderCompletionsTable();
   } catch (err) {
-    $("ccontent").innerHTML = '<div class="error"><strong>Error:</strong> ' + escapeHtml(err.message) + '</div>';
+    $("ccontent").innerHTML = '<div class="error">The records did not load. Please refresh the page.'+'</div>';
   }
 }
 
@@ -587,12 +473,13 @@ function openCertViewer(r) {
 async function loadAgreements(){
   $("acontent").innerHTML='<div class="loading">Loading signed agreements...</div>';
   try {
-    allAgreements = await loadJotformRecords(JOTFORM_AGREEMENTS_FORM_ID, AGREEMENT_FIELD_MAP);
+    const got = await loadRecords("agreement", "acontent", loadAgreements); if (!got) return;
+    allAgreements = got;
     filteredAgreements = allAgreements.slice();
     renderAgreementsStats();
     renderAgreementsTable();
   } catch (err) {
-    $("acontent").innerHTML = '<div class="error"><strong>Error:</strong> ' + escapeHtml(err.message) + '</div>';
+    $("acontent").innerHTML = '<div class="error">The records did not load. Please refresh the page.'+'</div>';
   }
 }
 
@@ -613,7 +500,7 @@ function renderAgreementsTable(){
   let html = '<div style="overflow-x:auto"><table>';
   html += '<thead><tr><th>Date</th><th>Staff Name</th><th class="col-email">Email</th><th>Form Type</th><th>Signature</th><th></th></tr></thead><tbody>';
   filteredAgreements.forEach(function(r,i){
-    const hasSig = !!(r.signature && r.signature.length > 50);
+    const hasSig = r.signed;
     html += '<tr class="row" data-i="' + i + '">';
     html += '<td>' + escapeHtml(r.date||"--") + '<br><span style="font-size:10px;color:#5a6f82">' + escapeHtml(r.time||"") + '</span></td>';
     html += '<td><strong>' + escapeHtml(r.name||"--") + '</strong></td>';
@@ -627,7 +514,7 @@ function renderAgreementsTable(){
   document.querySelectorAll("#acontent tr.row").forEach(function(tr){
     tr.addEventListener("click", function(){
       const idx = parseInt(tr.getAttribute("data-i"), 10);
-      openAgreementViewer(filteredAgreements[idx]);
+      openSigned(filteredAgreements[idx], tr);
     });
   });
 }
@@ -780,7 +667,7 @@ function renderFillableVisual(parsed, r){
     html += '<div class="form-field"><span class="form-label">Entered in Payroll</span><span class="form-value empty">&nbsp;Yes / No</span></div>';
     html += '<div class="form-field"><span class="form-label">Filed in Employee Record</span><span class="form-value empty">&nbsp;Yes / No</span></div>';
     html += '</div>';
-    html += '<p style="font-size:11px;color:#5a6f82;font-style:italic;margin-top:12px">Note: Account numbers above are masked for security. To view full numbers, log into Jotform directly.</p>';
+    html += '<p style="font-size:11px;color:#5a6f82;font-style:italic;margin-top:12px">Note: Account numbers above are masked for security. To view full numbers, sign in to Jotform.</p>';
     html += '</div>';
   } else {
     // Director countersign line for non-direct-deposit forms
@@ -820,6 +707,16 @@ function renderPlainText(text, r){
   return html;
 }
 
+// The signature and form details are fetched only when a form is opened
+async function openSigned(r, tr){
+  const b = tr.querySelector(".row-btn"); if (b.disabled) return;
+  b.disabled = true; b.textContent = "Opening...";
+  let full = null;
+  try { full = await BHAP.call("bha_training_get", { p_pass: BHAP.pass(), p_id: r._id }); } catch(e){}
+  b.disabled = false; b.textContent = full ? "View and print" : "Try again";
+  if (full && full.denied) return BHAP.denied("acontent", loadAgreements);
+  if (full) openAgreementViewer(full);
+}
 function openAgreementViewer(r) {
   let body = "";
   // Try to parse formData as structured JSON
@@ -861,9 +758,8 @@ function switchTab(tabName){
   document.querySelectorAll(".tab-content").forEach(function(c){c.classList.remove("active")});
   $("tab-" + tabName).classList.add("active");
   $("tab-" + tabName + "-content").classList.add("active");
-  if (tabName === "agreements" && allAgreements.length === 0) {
-    loadAgreements();
-  }
+  if (tabName === "completions") openRecords("completion");
+  if (tabName === "agreements") openRecords("agreement");
   if (tabName === "applicants") loadApplicants();
   if (tabName === "children") loadChildren();
   if (tabName === "documents") loadDocuments();
@@ -875,9 +771,9 @@ document.querySelectorAll(".tab").forEach(function(t){
 });
 
 $("csearch").addEventListener("input", applyCompletionsFilter);
-$("crefresh").addEventListener("click", loadCompletions);
+$("crefresh").addEventListener("click", function(){ openRecords("completion"); });
 $("asearch").addEventListener("input", applyAgreementsFilter);
-$("arefresh").addEventListener("click", loadAgreements);
+$("arefresh").addEventListener("click", function(){ openRecords("agreement"); });
 $("logout-btn").addEventListener("click", logout);
 
 // The sign-in button always works, and a refresh keeps you signed in
