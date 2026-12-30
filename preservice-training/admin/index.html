@@ -186,6 +186,7 @@ tr.row:hover{background:#FFF8E1}
       <div class="tabs">
         <button class="tab active" data-tab="completions" id="tab-completions">Training Completions</button>
         <button class="tab" data-tab="agreements" id="tab-agreements">Signed Agreements</button>
+        <button class="tab" data-tab="applicants" id="tab-applicants">Applicants</button>
       </div>
 
       <div class="tab-content active" id="tab-completions-content" style="padding:20px">
@@ -214,11 +215,16 @@ tr.row:hover{background:#FFF8E1}
         </div>
         <div id="acontent"><div class="loading">Loading signed agreements...</div></div>
       </div>
+
+      <div class="tab-content" id="tab-applicants-content" style="padding:20px">
+        <div id="apcontent"><div class="loading">Loading applicants...</div></div>
+      </div>
     </div>
   </div>
 </div>
 
 <div id="viewer" style="display:none"></div>
+<script src="applicants.js"></script>
 
 <script>
 // ============================================================
@@ -252,6 +258,7 @@ async function checkPassword(){
     if (hash === ADMIN_PASSWORD_HASH) {
       // Save session for this browser tab/session
       try { sessionStorage.setItem(SESSION_KEY, "1"); } catch(e){}
+      if (window.openApplicants) openApplicants(pw);
       showMain();
     } else {
       errEl.textContent = "Incorrect password.";
@@ -273,6 +280,7 @@ function showMain(){
 
 function logout(){
   try { sessionStorage.removeItem(SESSION_KEY); } catch(e){}
+  if (window.signOutApplicants) signOutApplicants();
   document.getElementById("main").style.display = "none";
   document.getElementById("gate").style.display = "flex";
   document.getElementById("gate-pw").value = "";
@@ -858,6 +866,7 @@ function switchTab(tabName){
   if (tabName === "agreements" && allAgreements.length === 0) {
     loadAgreements();
   }
+  if (tabName === "applicants") loadApplicants();
 }
 
 document.querySelectorAll(".tab").forEach(function(t){

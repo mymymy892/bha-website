@@ -503,6 +503,10 @@ document.getElementById('careerForm').addEventListener('submit', function(e) {
   btn.disabled = true;
   btn.textContent = 'Sending...';
   var form = this;
+  // also add the applicant to the private BHA Applicants list
+  try { var fd = {}; new FormData(form).forEach(function(v,k){ if (k.charAt(0) !== '_') fd[k] = v; });
+    fetch('https://vlnkonohruekslfoazzx.supabase.co/rest/v1/rpc/bha_career_form', {method:'POST', keepalive:true, headers:{'Content-Type':'application/json', apikey:'sb_publishable_Q2sWd7f1pxDzDhpjPBgrZQ_MJolelnk'}, body:JSON.stringify({p:fd})}).catch(function(){});
+  } catch(x) {}
   fetch('https://formspree.io/f/xgonnqyd', {
     method: 'POST',
     body: new FormData(form),
