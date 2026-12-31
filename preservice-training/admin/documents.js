@@ -9,9 +9,9 @@ const month=s=>MN[+s.slice(5,7)-1].replace(/^./,c=>c.toUpperCase())+" "+s.slice(
 /* [what the file name says, title shown, kind, order] */
 const KNOWN=[[/room.?plan.*posting/i,"Room Plan, Staff Posting","week",10],[/room.?plan.*staff/i,"Room Plan, Staff Copy","week",11],[/weekly.?schedule.*staff/i,"Weekly Schedule, Staff Copy","week",20],[/accountability/i,"Room Accountability Sheets","week",22],[/centerpilot.*(count|attendance)/i,"CenterPilot Meal Count and Attendance","week",30],[/centerpilot.*infant/i,"CenterPilot Infant Meal Record","week",31],[/centerpilot.*child/i,"CenterPilot Child Meal Record","week",32],
 [/director.*closing/i,"Director Closing Checklist","month",40],[/teacher.*closing/i,"Teacher Closing Checklist","month",41],[/playground/i,"Playground Log and Checklist","month",42],[/smoke/i,"Smoke and CO Detector Log","month",43],[/newsletter/i,"Family Newsletter","month",44],
-[/current.?employees/i,"Current Employees List","always",50],[/master.?schedule.*staff/i,"Master Schedule, Staff Copy","always",51],[/roster/i,"Classroom Rosters","always",53],[/birthday/i,"Birthday List","always",54],[/ccs.*sign/i,"CCS Sign-In List","always",55],[/menu/i,"Menu","always",57]];
-/* Ms. Orr's own copies never belong here: director copies and the staff absence log are refused, and taken out if one ever gets in */
-const own=t=>(/director/i.test(t)&&!/closing/i.test(t))||/absence/i.test(t);
+[/current.?employees/i,"Current Employees List","always",50],[/master.?schedule.*staff/i,"Master Schedule, Staff Copy","always",51],[/roster/i,"Classroom Rosters","always",53],[/birthday/i,"Birthday List","always",54],[/ccs.*sign/i,"CCS Sign-In List","always",55],[/absence/i,"Staff Absence Log","always",56],[/menu/i,"Menu","always",57],[/incentive/i,"Staff Incentives","always",58],[/calend/i,"Family Calendar 2026-2027","always",59]];
+/* Ms. Orr's own copies never belong here: director copies and the "who I owe" bonus list are refused, and taken out if one ever gets in */
+const own=t=>(/director/i.test(t)&&!/closing/i.test(t))||/incentives?.?due|who.i.owe/i.test(t);
 /* read the title and dates from the file name so nothing has to be typed */
 function guess(f){const n=f.name,k=KNOWN.find(x=>x[0].test(n)),o={file:f,title:k?k[1]:n.replace(/\.pdf$/i,"").replace(/^0+ - /,"").replace(/_/g," "),kind:k?k[2]:"always",sort:k?k[3]:60,starts:today()};
  const m=n.match(/(\d{1,2})\.(\d{1,2})(?:-\d{1,2}\.\d{1,2})?\.(20\d\d)/),l=n.toLowerCase().match(new RegExp("("+MN.join("|")+")[ _]*(20\\d\\d)"));
