@@ -29,8 +29,7 @@ const url=u=>{const l=URL.createObjectURL(new Blob([u],{type:"application/pdf"})
 async function show(ids,btn){const w=window.open("","_blank"),t=btn.textContent;btn.textContent="Opening...";btn.disabled=true;
  if(w)w.document.write("<title>Opening</title><p style='font:18px sans-serif;padding:30px'>Opening your document...</p>");
  try{let u;if(ids.length===1)u=await bytes(ids[0]);else u=await merge(ids);if(!u){if(w)w.close();return}
-  if(w)w.location=url(u);else{const a=document.createElement("a");a.href=url(u);a.download="BHA documents "+today()+".pdf";a.click()}
-  await send("bha_docs_printed",{p_ids:ids},D,load);load()}catch(x){if(w)w.close();fail("That did not open. Please try again.")}finally{btn.textContent=t;btn.disabled=false}}
+  if(w)w.location=url(u);else{const a=document.createElement("a");a.href=url(u);a.download="BHA documents "+today()+".pdf";a.click()}}catch(x){if(w)w.close();fail("That did not open. Please try again.")}finally{btn.textContent=t;btn.disabled=false}}
 function lib(){return window.PDFLib?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="pdf-lib.min.js";s.onload=ok;s.onerror=no;document.head.append(s)})}
 async function merge(ids){await lib();const out=await PDFLib.PDFDocument.create(),two=g("dTwo")&&g("dTwo").checked;for(const id of ids){const b=await bytes(id);if(!b)return null;const s=await PDFLib.PDFDocument.load(b,{ignoreEncryption:true}),pg=await out.copyPages(s,s.getPageIndices());if(two&&out.getPageCount()%2)out.addPage([612,792]);pg.forEach(p=>out.addPage(p))}out.setTitle("BHA documents");out.setAuthor("Benevolent House Academy");return out.save()}
 /* every week is one list: the weekly papers, the monthly forms due that week, and anything new that replaces an old copy */
@@ -41,7 +40,7 @@ const topWeek=()=>{const t=today(),w=new Date(t+"T12:00:00Z").getUTCDay();return
 /* monthly forms go with the week that has the month's first open day (January 1st is always closed) */
 const due=s=>{let d=s.slice(0,8)+"01";if(d.slice(5)==="01-01")d=plus(d,1);while([0,6].includes(new Date(d+"T12:00:00Z").getUTCDay()))d=plus(d,1);return monday(d)};
 const inWeek=w=>({week:docs.filter(d=>d.kind==="week"&&d.starts===w),month:docs.filter(d=>d.kind==="month"&&due(d.starts)===w),fresh:docs.filter(d=>d.kind==="always"&&monday(d.starts)===w)});
-const row=d=>`<div class="dc-row"><span class="dc-t"><b>${e(d.title)}</b><small>${d.pages?d.pages+(d.pages===1?" page":" pages"):""}${d.printed_at?` <span class="dc-ok">✓ Opened to print ${day(d.printed_at)}</span>`:""}</small></span><button class="btn dc-out" data-p="${d.id}" aria-label="Open and print ${e(d.title)}">Open and print</button>${manage?`<button class="ap-more ap-del" data-x="${d.id}">Remove</button>`:""}</div>`;
+const row=d=>`<div class="dc-row"><span class="dc-t"><b>${e(d.title)}</b><small>${d.pages?d.pages+(d.pages===1?" page":" pages"):""}</small></span><button class="btn dc-out" data-p="${d.id}" aria-label="Open and print ${e(d.title)}">Open and print</button>${manage?`<button class="ap-more ap-del" data-x="${d.id}">Remove</button>`:""}</div>`;
 const gone=t=>`<div class="dc-row dc-wait"><span class="dc-t"><b>${e(t)}</b></span><span class="dc-no">Not added yet</span></div>`;
 const part=(h,x)=>x?`<h4 class="dc-p">${h}</h4>${x}`:"";
 function drawDocs(){const t=today(),wk=topWeek(),b=g(D),W=[...new Set(docs.filter(d=>d.kind==="week").map(d=>d.starts))].sort(),old=W.filter(s=>s<wk),ahead=[...new Set([0,7,14,21,28].map(n=>plus(wk,n)).concat(W.filter(s=>s>wk)))].sort();
